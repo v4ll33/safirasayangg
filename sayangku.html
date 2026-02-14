@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Love ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --secondary: #ff758f;
+            --bg: #fff0f3;
+        }
+
+        body {
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        #story-box, #photo-card, #question-box {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(255, 77, 109, 0.15);
+            max-width: 400px;
+            width: 80%;
+            z-index: 10;
+        }
+
+        #photo-card, #question-box { display: none; }
+
+        .btn-next, .btn-yes, .btn-no {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+            margin: 5px;
+        }
+
+        .btn-no { background: #999; position: relative; }
+
+        .slide-container {
+            width: 100%;
+            height: 380px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            border: 3px solid var(--primary);
+        }
+
+        .slide { display: none; width: 100%; height: 100%; animation: fade 0.8s; }
+        .slide img { width: 100%; height: 100%; object-fit: cover; }
+
+        .nav-buttons { margin-top: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .title-love { font-family: 'Caveat', cursive; font-size: 2.5rem; color: var(--primary); margin: 10px 0; }
+
+        .falling { position: absolute; top: -20px; user-select: none; pointer-events: none; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+        @keyframes fade { from { opacity: 0.5; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <audio id="lagu" loop>
+        <source src="audio.1.mp4" type="audio/mpeg">
+    </audio>
+
+    <div id="story-box">
+        <div id="story-text" style="min-height: 80px; color: #590d22; font-size: 1.2rem; margin-bottom: 20px; transition: opacity 0.3s;">Hai sayangku...</div>
+        <button class="btn-next" onclick="nextStep()">Lanjut ❤️</button>
+    </div>
+
+    <div id="photo-card">
+        <h1 class="title-love">Happy Valentine!</h1>
+        <div class="slide-container">
+            <div class="slide"><img src="cinta.image.jpg" alt="Foto 1"></div>
+            <div class="slide"><img src="sayangku.image.jpg" alt="Foto 2"></div>
+            <div class="slide"><img src="darling.image.jpg" alt="Foto 3"></div>
+            <div class="slide"><img src="cayang.image.jpg" alt="Foto 4"></div>
+            <div class="slide"><img src="mywife.image.jpg" alt="Foto 5"></div>
+        </div>
+        <div class="nav-buttons">
+            <button class="btn-next" style="padding: 8px 15px;" onclick="changeSlide(-1)">Prev</button>
+            <span id="counter" style="color: var(--primary); font-weight: bold;">1/5</span>
+            <button class="btn-next" style="padding: 8px 15px;" onclick="changeSlide(1)">Next</button>
+        </div>
+        <button class="btn-next" onclick="goToQuestion()" style="margin-top: 20px; width: 100%;">Ada pesan buat kamu...</button>
+    </div>
+
+    <div id="question-box">
+        <h2 class="title-love" id="q-text">Wanna be my Valentine?</h2>
+        <div id="btn-group" style="display: flex; justify-content: center; align-items: center; min-height: 100px;">
+            <button class="btn-yes" id="yesBtn" onclick="accepted()">Yes! ❤️</button>
+            <button class="btn-no" id="noBtn" onmouseover="moveNo()" onclick="moveNo()">No 😢</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        let yesSize = 1;
+        
+        const stories = [
+            "Aku cuma mau bilang",
+            "Makasih ya udah sabar sama aku selama ini.",
+            "Kamu itu hal terindah yang pernah datang.",
+            "I'll give you all my heart",
+            "Klik sekali lagi kalau kamu sayang aku."
+        ];
+
+        function nextStep() {
+            const textEl = document.getElementById('story-text');
+
+            if (currentStep < stories.length) {
+                textEl.style.opacity = 0;
+                
+                setTimeout(() => {
+                    textEl.innerText = stories[currentStep];
+                    textEl.style.opacity = 1;
+                    currentStep++;
+                }, 300);
+            } else { 
+                showPhotos(); 
+            }
+        }
+
+        function showPhotos() {
+            document.getElementById('story-box').style.display = 'none';
+            document.getElementById('photo-card').style.display = 'block';
+            showSlide(1);
+            setInterval(createFallingElement, 200);
+        }
+
+        function goToQuestion() {
+            document.getElementById('photo-card').style.display = 'none';
+            document.getElementById('question-box').style.display = 'block';
+        }
+
+        function moveNo() {
+            const noBtn = document.getElementById('noBtn');
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            noBtn.style.position = "fixed";
+            noBtn.style.left = x + "px";
+            noBtn.style.top = y + "px";
+            
+            yesSize += 0.3;
+            document.getElementById('yesBtn').style.transform = `scale(${yesSize})`;
+        }
+
+        function accepted() {
+            // MUSIK DIMULAI DI SINI
+            const lagu = document.getElementById('lagu');
+            lagu.play().catch(e => console.log("Musik tertahan browser: ", e));
+
+            document.getElementById('q-text').innerText = "YAY! I Love You! ❤️";
+            document.getElementById('btn-group').innerHTML = "<h3 style='color:var(--primary)'>Happy Valentine's Day! 🌸</h3>";
+            
+            var end = Date.now() + (15 * 1000);
+            var colors = ['#ff4d6d', '#ff758f', '#ffffff'];
+
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+        }
+
+        let slideIdx = 1;
+        function changeSlide(n) { showSlide(slideIdx += n); }
+        function showSlide(n) {
+            let slides = document.getElementsByClassName("slide");
+            if (n > slides.length) slideIdx = 1;
+            if (n < 1) slideIdx = slides.length;
+            for (let i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+            slides[slideIdx-1].style.display = "block";
+            document.getElementById('counter').innerText = slideIdx + "/" + slides.length;
+        }
+
+        function createFallingElement() {
+            const el = document.createElement('div');
+            el.classList.add('falling');
+            el.innerHTML = '❤️';
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.fontSize = Math.random() * 20 + 10 + 'px';
+            el.style.animationDuration = Math.random() * 3 + 2 + 's';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 5000);
+        }
+    </script>
+</body>
+</html>
